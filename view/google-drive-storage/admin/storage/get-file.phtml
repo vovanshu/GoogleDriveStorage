@@ -1,0 +1,45 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \ItemsReview\Form\ContractsForm $form
+ */
+
+$plugins = $this->getHelperPluginManager();
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+
+
+$this->htmlElement('body')->appendAttribute('class', 'token edit');
+
+?>
+<?= $this->pageTitle($translate('Test'), 1, $translate('Google Drive Storage')) ?>
+
+<div id="page-actions">
+
+<?php echo $this->cancelButton(); ?>
+<button type="submit"><?= $translate('Save') ?></button>
+</div>
+<pre>
+<?PHP
+
+    if(is_array($var)){
+        print_r($var);
+    }else{
+        echo $var;
+    }
+
+?>
+</pre>
+<div class="request">
+<h3>Results Of Drive List all:</h3>
+<?php foreach ($results as $item) : ?>
+<?= $item->name ?>  -   <?= $item->id ?>  -   <?= print_r($item->parents) ?>
+<br />
+<?php endforeach ?>
+<h3>Results Of Drive List in "storage" folder:</h3>
+<?php foreach ($data as $item) : ?>
+<?= $item->name ?>  -   <?= $item->id ?>
+<br />
+<?php endforeach ?>
+</div>
+

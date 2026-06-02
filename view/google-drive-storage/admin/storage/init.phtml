@@ -1,0 +1,41 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \ItemsReview\Form\ContractsForm $form
+ */
+
+$plugins = $this->getHelperPluginManager();
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+
+
+$this->htmlElement('body')->appendAttribute('class', 'settings');
+
+?>
+<?= $this->pageTitle($translate('Initialization'), 1, $translate('Google Drive Storage')) ?>
+
+<div id="page-actions">
+    <?= $hyperlink($translate('Configure'), $this->url('admin/google-drive-storage-settings', ['action' => 'edit']), ['class' => 'button']) ?> 
+</div>
+
+<div class="section active">
+    <h3>Results:</h3>
+    <?php foreach ($results as $key => $val) : ?>
+    <div class="field">
+        <div class="field-meta">
+            <?= $key ?>
+        </div>
+        <div class="inputs">
+            <?php 
+                if(is_array($val)){
+                    echo '<pre>';
+                    print_r($val);
+                    echo '<pre>';
+                }else{
+                    echo $val;
+                }
+            ?>
+        </div>
+    </div>
+    <?php endforeach ?>
+</div>

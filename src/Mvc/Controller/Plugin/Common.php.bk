@@ -1,0 +1,569 @@
+<?php declare(strict_types=1);
+
+namespace GoogleDriveStorage\Mvc\Controller\Plugin;
+
+// use Doctrine\ORM\EntityManager;
+// use Laminas\Mvc\Controller\Plugin\AbstractPlugin;
+// use Omeka\Api\Manager as ApiManager;
+// use Omeka\Api\Representation\AbstractEntityRepresentation;
+// use Omeka\Entity\AbstractEntity;
+// use Omeka\Permissions\Acl;
+// use Interop\Container\ContainerInterface;
+
+use Google\Client;
+use Google\Service\Drive;
+use Google\Service\Drive\DriveFile;
+
+trait Common
+{
+
+    protected $serviceLocator;
+
+    protected $requestedName;
+
+    protected $options;
+
+    protected $acl;
+
+    protected $connect;
+
+    protected $settings;
+
+    protected $config;
+
+    protected $api;
+
+    protected $logger;
+
+    protected $driveService;
+
+    protected $client;
+
+    private function onInit($serviceLocator = Null, $requestedName = Null, $options = Null)
+    {
+
+        if($serviceLocator){
+            $this->serviceLocator = $serviceLocator;
+        }
+        $this->requestedName = $requestedName;
+        $this->options = $options;
+
+        if($this->serviceLocator){
+            $this->acl = $this->serviceLocator->get('Omeka\Acl');
+            $this->connect = $this->serviceLocator->get('Omeka\Connection');
+            $this->settings = $this->serviceLocator->get('Omeka\Settings');
+            $this->config = $this->serviceLocator->get('Config');
+            $this->api = $this->serviceLocator->get('Omeka\ApiManager');
+            $this->logger = $this->serviceLocator->get('Omeka\Logger');
+        }
+
+    }
+
+        /**
+     * Set the service locator.
+     *
+     * @param $serviceLocator
+     */
+    public function setServiceLocator($serviceLocator)
+    {
+        $this->serviceLocator = $serviceLocator;
+    }
+
+    /**
+     * Get the service locator.
+     *
+     */
+    public function getServiceLocator()
+    {
+        return $this->serviceLocator;
+    }
+    
+    public function getConnection()
+    {
+
+        if($this->serviceLocator){
+            if(!$this->connection){
+                $this->connection = $this->getServiceLocator()->get('Omeka\Connection');
+            }
+            return $this->connection;
+        }
+        return;
+
+    }
+
+    public function getLogger()
+    {
+
+        if($this->serviceLocator){
+            if(!$this->logger){
+                $this->logger = $this->getServiceLocator()->get('Omeka\Logger');
+            }
+            return $this->logger;
+        }
+        return;
+
+    }
+
+    public function getConf($name = Null, $param = Null, $all = False)
+    {
+
+        $config = $this->config['GoogleDriveStorage']['config'];
+        if(!empty($name) && !empty($config[$name])){
+            if(!empty($param)){
+                if(!empty($config[$name][$param])){
+                    return $config[$name][$param];
+                }else{
+                    return False;
+                }
+            }else{
+                return $config[$name];
+            }
+        }else{
+            if($all){
+                return $config;
+            }else{
+                return False;
+            }
+        }
+
+    }
+
+    public function getOps($name)
+    {
+        return $this->getConf('options', $name);
+    }
+
+    public function getSets($name)
+    {
+        
+        $opt = $this->getOps($name);
+        if(!empty($opt)){
+            return $this->settings->get($opt);
+        }else{
+            return $this->settings->get($name);
+        }
+        
+    }
+
+    public function setSets($name, $value)
+    {
+        
+        $opt = $this->getOps($name);
+        if(!empty($opt)){
+            $this->settings->set($opt, $value);
+        }else{
+            $this->settings->set($name, $value);
+        }
+        
+    }
+
+    public function getCurentUserID()
+    {
+
+        $user = $this->acl->getAuthenticationService()->getIdentity();
+        if($user){
+            return $user->getId();
+        }
+        return Null;
+
+    }
+
+    protected function getRoleCurentUser()
+    {
+
+        $role = 'public';
+        $user = $this->acl->getAuthenticationService()->getIdentity();
+        if($user){
+            $role = $user->getRoleId();
+        }
+        return $role;
+
+    }
+
+    protected function getRoleUser($userID = Null)
+    {
+
+        if(empty($userID)){
+            $userID = $this->getCurentUserID();
+        }
+        $rc = $this->connect->executeQuery("SELECT * FROM `user` WHERE `id` = '{$userID}' LIMIT 1;");
+        if(!empty($rc)){
+            $r = $rc->fetchAssociative();
+            if(!empty($r['role'])){
+                return $r['role'];
+            }
+        }
+        return False;
+
+    }
+
+    public function whoIt($userID = Null)
+    {
+
+        if(empty($userID)){
+            $userID = $this->getCurentUserID();
+        }
+        $rc = $this->connect->executeQuery("SELECT name, email, role FROM `user` WHERE `id` = '{$userID}' LIMIT 1;");
+        if(!empty($rc)){
+            return $rc->fetchAssociative();
+        }
+        return False;
+
+    }
+
+    private function getClient($scopes = [])
+    {
+
+        $credentials = $this->getConf('file_credentials');
+        if(file_exists($credentials)){
+            try {
+                $client = new Client();
+                $client->setApplicationName("Google Drive Storage");
+                // $client->setAuthConfig($oauth_credentials);
+                putenv("GOOGLE_APPLICATION_CREDENTIALS=$credentials");
+                $client->useApplicationDefaultCredentials();
+                $client->addScope(Drive::DRIVE);
+                $client->addScope(Drive::DRIVE_FILE);
+                $client->addScope(Drive::DRIVE_APPDATA);
+                if(!empty($scopes)){
+                    foreach($scopes as $scope) {
+                        $client->addScope($scope);
+                    }
+                }
+                $this->client = $client;
+                return $client;
+            } catch(\Exception $e) {
+                $this->logger->err((string) $e);
+            }
+        }else {
+            return False;
+        }
+
+    }
+
+    private function getDriveService($service = Null, $client = Null)
+    {
+
+        if(!empty($service)){
+            $this->driveService = $service;
+        }else{
+            if(!empty($client)){
+                $this->client = $client;
+            }elseif(empty($this->client)){
+                $this->client = $this->getClient();
+            }
+            if(empty($this->driveService)){
+                try {
+                    $this->driveService = new Drive($this->client);
+                } catch(\Exception $e) {
+                    $this->logger->err((string) $e);
+                }
+            }
+        }
+        return $this->driveService;
+
+    }
+
+    private function createFolder($name = Null, $parentIds = Null, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        $metaData['name'] = $name;
+        if(!empty($parentIds)){
+            if(is_array($parentIds)){
+                $metaData['parents'] = $parentIds;
+            }else{
+                $metaData['parents'][] = $parentIds;
+            }
+        }
+        $metaData['mimeType'] = 'application/vnd.google-apps.folder';
+        try {
+            $fileMetadata = new Drive\DriveFile($metaData);
+            $file = $this->driveService->files->create($fileMetadata, array('fields' => 'id'));
+            return $file->id;
+        } catch(\Exception $e) {
+            $this->logger->err((string) $e);
+            return False;
+        }
+
+    }
+
+    private function getPath($path, $service = Null)
+    {
+
+        $currentId = False;
+        $paths = explode("/", $path);
+        $pathsIds = array();
+        for($i = 0; $i < count($paths); $i++){
+            if(!empty($paths[$i-1])){
+                $parents = $parent = $paths[$i-1];
+                if(!empty($pathsIds[$parent])){
+                    $parents = 'Id='.$pathsIds[$parent];
+                    $parentId = $pathsIds[$parent];
+                }
+            }else{
+                $parents = $parent = Null;
+            }
+            if(!empty($paths[$i])){
+                $current = $paths[$i];
+                if(strpos($current, "Id=") !== false){
+                    $currentId = substr($current, 3);
+                }else{
+                    if(!empty($pathsIds[$current])){
+                        $currentId = $pathsIds[$current];
+                    }elseif(!$currentId = $this->findFolder($current, $parents, $service)){
+                        $currentId = $this->createFolder($current, $parentId, $service);
+
+                    }
+                    // $currentId = $current;
+                }
+                $pathsIds[$current] = $currentId;
+            }
+        }
+        // return $pathsIds;
+        return $currentId;
+
+    }
+
+    private function findFolder($name = Null, $parent = Null, $service = Null)
+    {
+
+        try {
+            $this->getDriveService($service);
+            $ops['q'] = "name = '$name'";
+            if(!empty($parent)){
+                if(strpos($parent, "Id=") !== false){
+                    $parents = substr($parent, 3);
+                }else{
+                    $parents = $this->findFolder($parent);
+                }
+            }
+            if(!empty($parents)){
+                $ops['q'] .= " and '$parents' in parents";
+            }
+            $ops['q'] .= " and mimeType='application/vnd.google-apps.folder'";
+            $ops['fields'] = 'nextPageToken, files(id, name)';
+            $response = $this->driveService->files->listFiles($ops);
+            if(!empty($response) && !empty($response->files)){
+                $result = current($response->files);
+                if(!empty($result)){
+                    return $result->id;
+                }
+            }
+        } catch(\Exception $e) {
+           $this->logger->err((string) $e);
+        }
+        return False;
+
+    }
+
+    private function deleteIt($fileId = Null, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            return $this->driveService->files->delete($fileId);
+        } catch(\Exception $e) {
+            $this->logger->err((string) $e);
+        }
+        return False;
+
+    }
+
+    private function uploadFile(Array $opt, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            $fileName = $opt['name'];
+            $parentId = $opt['parents'];
+            if(!$file = $this->searchFile("name = '$fileName' and '$parentId' in parents", $service)){
+                $metaData['name'] = $fileName;
+                $metaData['parents'] = [$parentId];
+                // if(!empty($opt['itemId'])){
+                //     $metaData['itemId'] = $opt['itemId'];
+                // }
+                if(!empty($opt['originalFilename'])){
+                    $metaData['originalFilename'] = $opt['originalFilename'];
+                }
+                // if(!empty($opt['storageId'])){
+                //     $metaData['storageId'] = $opt['storageId'];
+                // }
+                if(!empty($opt['sha256Checksum'])){
+                    $metaData['sha256Checksum'] = $opt['sha256Checksum'];
+                }
+                $fileMetadata = new Drive\DriveFile($metaData);
+                $content = file_get_contents($opt['file']);
+                if(!empty($opt['mimeType'])){
+                    $mimeType = $opt['mimeType'];
+                }else{
+                    $mimeType = mime_content_type($opt['file']);
+                }
+                if(!empty($opt['fileSize'])){
+                    $fileSize = $opt['fileSize'];
+                }else{
+                    $fileSize = filesize($opt['file']);
+                }
+                $uploadType = 'multipart';
+                if($fileSize > 5242880){
+                    $uploadType = 'resumable';
+                }
+                $file = $this->driveService->files->create($fileMetadata, array(
+                    'data' => $content,
+                    'mimeType' => $mimeType,
+                    'uploadType' => $uploadType,
+                    'fields' => 'id, name, parents, sha256Checksum'));
+            }
+            return $file;
+            // return $opt;
+        } catch(\Exception $e) {
+            $this->logger->err((string) $e);
+            return False;
+        }
+
+    }
+
+    private function moveFileToFolder($fileId, $folderId, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            $emptyFileMetadata = new DriveFile();
+            $file = $this->driveService->files->get($fileId, array('fields' => 'parents'));
+            $previousParents = join(',', $file->parents);
+            $file = $this->driveService->files->update($fileId, $emptyFileMetadata, array(
+                'addParents' => $folderId,
+                'removeParents' => $previousParents,
+                'fields' => 'id, parents'));
+            return $file->parents;
+        } catch(\Exception $e) {
+            echo "Error Message: ".$e;
+        }
+
+    }
+
+    private function getFileContent($fileId, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            $response = $this->driveService->files->get($fileId, array('alt' => 'media'));
+            return $response->getBody()->getContents();
+        } catch(\Exception $e) {
+            echo "Error Message: ".$e;
+        }
+
+    }
+
+    private function getFile($fileName, $parentIds = Null, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            $q = "name = '$fileName'";
+            if(!empty($parentIds)) {
+                $q .= " and $parentIds in parents";
+            }
+            $files = $this->searchFiles($q, 1, $service);
+            if(!empty($files)){
+                foreach($files as $file) {
+                    if($file->name == $fileName) {
+                        return $this->getFileContent($file->id, $service);
+                    }
+                }
+            }
+            return False;
+        } catch(\Exception $e) {
+            echo "Error Message: ".$e;
+        }
+
+    }
+
+    private function getList($parent = Null, $limit = Null, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            if(!empty($parent)){
+                $opt['q'] = "'$parent' in parents";
+            }
+            if(!empty($limit)){
+                $opt['pageSize'] = $limit;
+            }
+            $opt['fields'] = 'nextPageToken, files(id, name, parents)';
+            return $this->driveService->files->listFiles($opt);
+        } catch(\Exception $e) {
+            $this->logger->err((string) $e);
+            // echo "Error Message: ".$e;
+        }
+        return False;
+
+    }
+    private function getListFolder($parent = Null, $limit = Null, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            $opt = [];
+            $q = '';
+            if(!empty($parent)){
+                $q .= "'$parent' in parents and ";
+            }
+            if(!empty($limit)){
+                $opt['pageSize'] = $limit;
+            }
+            $q .= "mimeType='application/vnd.google-apps.folder'";
+            $opt['q'] = $q;
+            $opt['fields'] = 'nextPageToken, files(id, name, parents)';
+            return $this->driveService->files->listFiles($opt);
+        } catch(\Exception $e) {
+            $this->logger->err((string) $e);
+            // echo "Error Message: ".$e;
+        }
+        return False;
+
+    }
+
+    private function searchFiles($q, $limit = 10, $service = Null)
+    {
+
+        $this->getDriveService($service);
+        try {
+            $opt['q'] = $q;
+            if(!empty($limit)){
+                $opt['pageSize'] = $limit;
+            }
+            $opt['fields'] = 'nextPageToken, files(id, name, parents, sha256Checksum)';
+            // , itemId, originalName, storageId, sha256
+            return $this->driveService->files->listFiles($opt);
+        } catch(\Exception $e) {
+            $this->logger->err((string) $e);
+        //    echo "Error Message: ".$e;
+        }
+        return False;
+
+    }
+
+    private function searchFile($q, $service = Null)
+    {
+
+        $rc = $this->searchFiles($q, 1, $service);
+        if(!empty($rc[0])){
+            return $rc[0];
+        }
+        return False;
+
+    }
+
+    private function getMediaByStorageID($StorageId)
+    {
+
+        $rc = $this->connect->executeQuery("SELECT * FROM `media` WHERE `storage_id` LIKE '%$StorageId' LIMIT 1;");
+        if(!empty($rc)){
+            return $rc->fetchAssociative();
+        }
+        return False;
+
+    }
+
+}

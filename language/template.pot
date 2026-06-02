@@ -1,0 +1,344 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-02 09:29+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: Module.php:437 Module.php:453 Module.php:529 Module.php:545
+msgid "Move to Google Drive Storage"
+msgstr ""
+
+#: Module.php:438 Module.php:474 Module.php:530 Module.php:566
+msgid "Move to Host"
+msgstr ""
+
+#: Module.php:454
+msgid ""
+"Are you sure you would like move Media to Google Drive Storage selected "
+"Items?"
+msgstr ""
+
+#: Module.php:456 Module.php:477
+#, php-format
+msgid "%1$s: this action will move Media of %2$s Items."
+msgstr ""
+
+#: Module.php:475
+msgid "Are you sure you would like move Media to Host selected Items?"
+msgstr ""
+
+#: Module.php:546
+msgid ""
+"Are you sure you would like move selected Media to Google Drive Storage?"
+msgstr ""
+
+#: Module.php:548 Module.php:569
+#, php-format
+msgid "%1$s: this action will move %2$s Medias."
+msgstr ""
+
+#: Module.php:567
+msgid "Are you sure you would like move selected Media to Host?"
+msgstr ""
+
+#: src/Media/Ingester/GDSUpload.php:100
+msgid "Put Job media to sotrage disabled in settings!"
+msgstr ""
+
+#: view/common/advanced-search/gds.phtml:15
+msgid "Media Ingester"
+msgstr ""
+
+#: view/common/advanced-search/gds.phtml:19
+msgid "Select Media Ingester"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/backuping.phtml:14
+msgid "Backup"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/backuping.phtml:14
+#: view/google-drive-storage/admin/settings/backups.phtml:15
+msgid "Admin Addition"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/backuping.phtml:19
+#: view/google-drive-storage/admin/settings/backups.phtml:15
+#: view/google-drive-storage/admin/settings/restore.phtml:19
+msgid "Backups"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/backups.phtml:19
+msgid "Backuping"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/backups.phtml:25
+msgid "Backups file no found."
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/backups.phtml:33
+msgid "Actions"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/delete-confirm.phtml:6
+msgid "Delete backup"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/delete-confirm.phtml:7
+#, php-format
+msgid "Are you sure you would like to delete the file %s?"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/details.phtml:5
+msgid "Details backup"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/details.phtml:6
+#, php-format
+msgid "File %s backup content"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/edit.phtml:15
+msgid "Update Locale template"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/edit.phtml:20
+#: view/google-drive-storage/admin/storage/init.phtml:15
+msgid "Initialization"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/edit.phtml:25
+#: view/google-drive-storage/admin/storage/get-file.phtml:15
+#: view/google-drive-storage/admin/storage/init.phtml:15
+#: view/google-drive-storage/admin/storage/test.phtml:15
+msgid "Google Drive Storage"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/edit.phtml:31
+msgid "Maintenance"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/restore-confirm.phtml:6
+msgid "Restore backup"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/restore-confirm.phtml:7
+#, php-format
+msgid "Are you sure you would like to restore data from file %s?"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/restore.phtml:14
+msgid "Vocabulary Addition"
+msgstr ""
+
+#: view/google-drive-storage/admin/storage/get-file.phtml:15
+#: view/google-drive-storage/admin/storage/test.phtml:15
+msgid "Test"
+msgstr ""
+
+#: src/Controller/Admin/StorageController.php:326
+#: src/Controller/Admin/StorageController.php:351
+msgid "Media selected Items will be move"
+msgstr ""
+
+#: src/Controller/Admin/StorageController.php:328
+#: src/Controller/Admin/StorageController.php:353
+msgid "You must select at least one item for move media."
+msgstr ""
+
+#: src/Controller/Admin/StorageController.php:378
+#: src/Controller/Admin/StorageController.php:403
+msgid "Selected Media will be move"
+msgstr ""
+
+#: src/Controller/Admin/StorageController.php:380
+#: src/Controller/Admin/StorageController.php:405
+msgid "You must select at least one media for move."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:59
+msgid "Credentials service account"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:66
+msgid "Enter credentials for service account…"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:81
+msgid "Driver name"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:90
+msgid "Select Driver ID"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:106
+#: src/Controller/Admin/SettingsController.php:128
+#: src/Controller/Admin/SettingsController.php:147
+msgid "Parent folder"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:115
+msgid "Select parent folder"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:134
+msgid "Need set create folder and share it with Service Account"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:153
+msgid "Need set Credentials service account"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:165
+msgid "Auto add Job for put Media to storage"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:180
+msgid "Ingester lable"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:194
+msgid "Preview if possible"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:209
+msgid "Use path storage"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:210
+msgid ""
+"Changing path for save Medias. Not recommended for use with modules that "
+"change the path for saving Medias."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:225
+msgid "Depth path in storage"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:241
+msgid "Name length folder in storage"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:262
+msgid "Settings save successfully."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:284
+#: src/Controller/Admin/SettingsController.php:310
+msgid "Empty"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:330
+msgid "Update Doctrine Module add to Jobs."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:335
+msgid "Update Doctrine Module not allowed."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:352
+msgid "Update Locale template add to Jobs."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:357
+msgid "Update Locale template not allowed."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:406
+msgid "Restore successfully."
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:409
+msgid "Restore failed!"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:412
+msgid "Restore failed - file no found!"
+msgstr ""
+
+#: src/Controller/Admin/SettingsController.php:445
+msgid "File backup successfully deleted."
+msgstr ""
+
+#: src/TraitModule.php:114 src/TraitModule.php:399
+msgid "This module requires the module \"{module}\"."
+msgstr ""
+
+#: src/TraitModule.php:119
+msgid "This module requires modules \"{modules}\"."
+msgstr ""
+
+#: src/TraitModule.php:129
+msgid ""
+"This module cannot install its tables, because they exist already. Try to "
+"remove them first."
+msgstr ""
+
+#: src/TraitModule.php:307
+msgid "The module removed tables \"{tables}\" from a previous broken install."
+msgstr ""
+
+#: src/TraitModule.php:394
+msgid ""
+"This module requires the module \"{module}\", version {version} or above."
+msgstr ""
+
+#: src/TraitModule.php:507
+msgid ""
+"The module \"{module}\" was automatically deactivated because the "
+"dependencies are unavailable."
+msgstr ""
+
+#: src/TraitModule.php:526
+msgid "The directory \"{path}\" is not writeable."
+msgstr ""
+
+#: src/TraitModule.php:537
+msgid "The directory \"{path}\" is not writeable: {error}."
+msgstr ""
+
+#: src/Form/ContractsForm.php:103
+msgid "Select roles…"
+msgstr ""
+
+#: src/Form/ContractsForm.php:124
+msgid "Select this if you want contract to be active."
+msgstr ""
+
+#: src/Form/ContractsForm.php:154
+msgid "Content"
+msgstr ""
+
+#: src/Form/ContractsForm.php:166
+msgid "Required inputs"
+msgstr ""
+
+#: config/module.config.php:10
+msgid "Google Drive Storage allow actions"
+msgstr ""
+
+#: config/module.config.php:11
+msgid "Google Drive Storage Settings"
+msgstr ""
+
+#: config/module.config.php:135
+msgid "Upload to Google Drive Storage"
+msgstr ""
+
+#: view/google-drive-storage/admin/settings/restore-confirm.phtml:3
+msgid "Confirm restore"
+msgstr ""

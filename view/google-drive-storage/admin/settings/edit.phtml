@@ -1,0 +1,50 @@
+<?php
+
+$plugins = $this->getHelperPluginManager();
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+$assetUrl = $plugins->get('assetUrl');
+
+$this->headLink()->appendStylesheet($assetUrl('css/settings.css', 'GoogleDriveStorage'));
+$this->headScript()->appendFile($assetUrl('js/settings.js', 'GoogleDriveStorage'), 'text/javascript', ['defer' => 'defer']);
+
+$this->htmlElement('body')->appendAttribute('class', 'settings edit');
+
+$maintenance = [];
+if ($this->userIsAllowed('GoogleDriveStorage\Controller\Admin\SettingsController', 'backups')){
+    $maintenance[$translate('Backups')] = $this->url('admin/google-drive-storage-settings', ['action' => 'backups']);
+}
+// if ($this->userIsAllowed('GoogleDriveStorage\Controller\Admin\SettingsController', 'uplocaletpl')){
+//     $maintenance[$translate('Update Locale template')] = $this->url('admin/google-drive-storage-settings', ['action' => 'uplocaletpl']);
+// }
+// if ($this->userIsAllowed('GoogleDriveStorage\Controller\Admin\SettingsController', 'updoctrine')){
+//     $maintenance[$translate('Update Doctrine')] = $this->url('admin/google-drive-storage-settings', ['action' => 'updoctrine']);
+// }
+$maintenance[$translate('Initialization')] = $this->url('admin/google-drive-storage', ['action' => 'init']);
+
+
+$form->prepare();
+?>
+<?= $this->pageTitle($translate('Settings'), 1, $translate('Google Drive Storage')) ?>
+<?= $this->form()->openTag($form) ?>
+
+<div id="page-actions"> 
+    <?php if (!empty($maintenance)): ?>
+        <?php if (count($maintenance) > 1): ?>
+    <a href="#" id="expand-menu" class="collapsed button expand-more" aria-label="<?= $translate('Maintenance') ?>" title="<?= $translate('Maintenance') ?>" aria-expanded="false" aria-target="#maintenance-menu"><?= $translate('Maintenance') ?></a>
+    <ul id="maintenance-menu" class="collapsible-menu">
+        <?php foreach ($maintenance as $title => $url): ?>
+        <li>
+            <a href="<?= $url ?>" class="link"><?= $title ?></a>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+        <?php else: ?>
+            <a href="<?= current($maintenance) ?>" class="button"><?= key($maintenance) ?></a>
+        <?php endif; ?>
+    <?php endif; ?>
+    <button type="submit"><?= $translate('Save') ?></button>
+</div>
+
+<?= $this->formCollection($form, false) ?>
+<?= $this->form()->closeTag() ?>

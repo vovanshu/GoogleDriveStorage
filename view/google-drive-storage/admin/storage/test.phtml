@@ -1,0 +1,56 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \ItemsReview\Form\ContractsForm $form
+ */
+
+$plugins = $this->getHelperPluginManager();
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+
+
+$this->htmlElement('body')->appendAttribute('class', 'settings');
+
+?>
+<?= $this->pageTitle($translate('Test'), 1, $translate('Google Drive Storage')) ?>
+
+<div id="page-actions">
+    <?= $hyperlink($translate('Configure'), $this->url('admin/google-drive-storage-settings', ['action' => 'edit']), ['class' => 'button']) ?> 
+</div>
+<pre>
+<?PHP
+
+    if(is_array($var)){
+        print_r($var);
+    }else{
+        echo $var;
+    }
+
+?>
+</pre>
+<div class="section active">
+<h3>Last added:</h3>
+<?php foreach ($results as $item) : ?>
+<?= $item->name ?>  -   <?= $item->id ?>  -   <?= is_array($item->parents) ? print_r($item->parents) : $item->parents ?>
+<?= $item->trashed ? ' - trashed' : '' ?>
+<br />
+<?php endforeach ?>
+<h3>List by "storage":</h3>
+<?php foreach ($data as $item) : ?>
+<?= $item->name ?>  -   <?= $item->id ?>
+<br />
+<?php endforeach ?>
+</div>
+<pre>
+<?PHP
+
+if(!empty($error)){
+    if(is_array($error)){
+        print_r($error);
+    }else{
+        echo $error;
+    }
+}
+
+?>
+</pre>
